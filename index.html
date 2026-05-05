@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Asgard — by MegaWiz · Sovereign AI OS</title>
+<meta name="description" content="The sovereign AI operating system for enterprise — built by MegaWiz." />
+<meta property="og:title" content="Asgard — Sovereign AI OS for Enterprise" />
+<meta property="og:description" content="On-premise AI platform for hospitals, enterprises, and government. Built by MegaWiz." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-0: #05070f;
+    --bg-1: #0a0e27;
+    --ink: #e8edff;
+    --ink-soft: #aab3d6;
+    --ink-mute: #6b75a0;
+    --gold: #f4c430;
+    --gold-soft: #ffd866;
+    --cyan: #00e0ff;
+    --magenta: #ff4dd2;
+    --emerald: #00ffa3;
+    --line: rgba(170,179,214,.14);
+    --card: rgba(20,26,60,.55);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg-0); color: var(--ink); font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+  body { line-height: 1.55; }
+  a { color: inherit; text-decoration: none; }
+
+  .cosmos {
+    position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 0%, rgba(0,224,255,.08), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 30%, rgba(255,77,210,.07), transparent 60%),
+      radial-gradient(ellipse 100% 80% at 50% 100%, rgba(244,196,48,.05), transparent 70%),
+      linear-gradient(180deg, #05070f 0%, #0a0e27 50%, #05070f 100%);
+  }
+  .stars {
+    position: fixed; inset: 0; z-index: -1; opacity: .55; pointer-events: none;
+    background-image:
+      radial-gradient(1px 1px at 25% 30%, #fff, transparent),
+      radial-gradient(1px 1px at 75% 60%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 50% 80%, #ffd866, transparent),
+      radial-gradient(1px 1px at 10% 70%, #00e0ff, transparent),
+      radial-gradient(1px 1px at 85% 25%, #fff, transparent),
+      radial-gradient(1px 1px at 40% 50%, #fff, transparent);
+    animation: twinkle 6s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: .35; } to { opacity: .7; } }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 36px 28px 80px; min-height: 100vh; display: flex; flex-direction: column; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 80px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-family: 'Cinzel', serif; font-weight: 700; letter-spacing: .15em; }
+  .brand .logo {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: conic-gradient(from 180deg, var(--gold), var(--cyan), var(--magenta), var(--gold));
+    display: grid; place-items: center; font-family: 'Cinzel'; color: #000; font-weight: 800;
+    box-shadow: 0 0 24px rgba(244,196,48,.4);
+  }
+  .gh { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-soft); padding: 8px 14px; border: 1px solid var(--line); border-radius: 100px; transition: all .2s; }
+  .gh:hover { border-color: rgba(244,196,48,.4); color: var(--ink); }
+
+  .hero { flex: 0 0 auto; margin-bottom: 70px; max-width: 780px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 6px 14px; border-radius: 100px;
+    background: rgba(244,196,48,.08); border: 1px solid rgba(244,196,48,.25);
+    color: var(--gold-soft); font-size: 12px; font-weight: 600; letter-spacing: .15em; text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 12px var(--gold); animation: blink 2s infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+
+  h1 {
+    font-family: 'Cinzel', serif; font-weight: 800;
+    font-size: clamp(44px, 7vw, 80px); letter-spacing: .02em; line-height: 1.1;
+  }
+  h1 .grad {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-soft) 35%, #fff 60%, var(--cyan) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lede { color: var(--ink-soft); font-size: clamp(16px, 1.4vw, 19px); margin-top: 20px; max-width: 640px; }
+
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; flex: 1; }
+  .card {
+    position: relative; padding: 36px 32px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+    transition: all .35s; overflow: hidden;
+    display: flex; flex-direction: column;
+    text-decoration: none;
+  }
+  .card::before {
+    content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .35s;
+    background: radial-gradient(80% 100% at 0% 0%, rgba(244,196,48,.08), transparent 60%);
+  }
+  .card:hover { transform: translateY(-6px); border-color: rgba(244,196,48,.4); }
+  .card:hover::before { opacity: 1; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; position: relative; }
+  .card .num {
+    font-family: 'Cinzel'; font-size: 14px; color: var(--gold-soft);
+    letter-spacing: .15em; font-weight: 700;
+  }
+  .card .arrow {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid var(--line); display: grid; place-items: center;
+    color: var(--ink-soft); transition: all .25s;
+  }
+  .card:hover .arrow { background: var(--gold); color: #1a1505; border-color: var(--gold); transform: translate(2px,-2px); }
+
+  .card h2 { font-family: 'Cinzel'; font-size: 32px; font-weight: 700; letter-spacing: .04em; margin-bottom: 4px; position: relative; }
+  .card .role { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--cyan); font-weight: 600; margin-bottom: 16px; position: relative; }
+  .card p { color: var(--ink-soft); font-size: 14.5px; position: relative; flex: 1; }
+
+  .card .meta-row {
+    margin-top: 24px; display: flex; gap: 8px; flex-wrap: wrap; position: relative;
+  }
+  .pill {
+    padding: 5px 11px; border-radius: 100px; font-size: 11px; font-weight: 600;
+    border: 1px solid var(--line); color: var(--ink-soft); background: rgba(170,179,214,.04);
+  }
+  .pill.gold { color: var(--gold-soft); border-color: rgba(244,196,48,.25); background: rgba(244,196,48,.06); }
+  .pill.cyan { color: var(--cyan); border-color: rgba(0,224,255,.25); background: rgba(0,224,255,.05); }
+  .pill.emerald { color: var(--emerald); border-color: rgba(0,255,163,.25); background: rgba(0,255,163,.05); }
+
+  .card .preview {
+    margin-top: 22px; height: 130px; border-radius: 12px;
+    background: linear-gradient(180deg, rgba(10,14,39,.7), rgba(5,7,15,.9));
+    border: 1px solid var(--line); position: relative; overflow: hidden;
+  }
+  .card .preview svg { width: 100%; height: 100%; }
+
+  footer {
+    margin-top: 60px; padding-top: 28px; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+  }
+  footer .links { display: flex; gap: 22px; }
+  footer .links a { color: var(--ink-mute); font-size: 13px; transition: color .2s; }
+  footer .links a:hover { color: var(--gold-soft); }
+  footer .copy { color: var(--ink-mute); font-size: 12px; }
+
+  @media (max-width: 800px) {
+    .cards { grid-template-columns: 1fr; }
+    header { margin-bottom: 50px; }
+    .hero { margin-bottom: 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="cosmos"></div>
+<div class="stars"></div>
+
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="logo">A</div>
+      <span>ASGARD · BY MEGAWIZ</span>
+    </div>
+    <a class="gh" href="https://github.com/MegaWiz-Dev-Team/Asgard" target="_blank" rel="noopener">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      MegaWiz on GitHub
+    </a>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow"><span class="dot"></span>v1.0 · On-Premise · Sovereign</div>
+    <h1>The Sovereign <span class="grad">AI Operating System</span> for Enterprise.</h1>
+    <p class="lede">Six Norse-themed modules — Benine, Odin, Huginn, Muninn, Heimdall, Bifrost — running fully on-premise. No cloud lock-in. No data leakage. Built by MegaWiz for hospitals, enterprises, and Thai government agencies.</p>
+  </section>
+
+  <div class="cards">
+
+    <a class="card" href="asgard-onepage.html">
+      <div class="card-head">
+        <div class="num">01 · OVERVIEW</div>
+        <div class="arrow">→</div>
+      </div>
+      <h2>The One-Pager</h2>
+      <div class="role">Architecture · Modules · Use Cases</div>
+      <p>The full Asgard story on a single page. Click any module to dive into capabilities, tech stack, and real-world fit. Built for investor pitches and first-meeting overviews.</p>
+      <div class="meta-row">
+        <span class="pill gold">For Investors</span>
+        <span class="pill cyan">For Partners</span>
+        <span class="pill">≈ 5 min read</span>
+      </div>
+      <div class="preview">
+        <svg viewBox="0 0 600 130" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f4c430" stop-opacity=".4"/>
+              <stop offset="100%" stop-color="#00e0ff" stop-opacity=".15"/>
+            </linearGradient>
+            <linearGradient id="rb" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ff4dd2"/>
+              <stop offset="33%" stop-color="#f4c430"/>
+              <stop offset="66%" stop-color="#00ffa3"/>
+              <stop offset="100%" stop-color="#00e0ff"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="130" fill="url(#g1)"/>
+          <path d="M 60 100 Q 300 -20 540 100" fill="none" stroke="url(#rb)" stroke-width="6" stroke-linecap="round" opacity=".75"/>
+          <circle cx="300" cy="65" r="22" fill="rgba(244,196,48,.2)" stroke="#f4c430" stroke-width="1.5"/>
+          <text x="300" y="71" text-anchor="middle" fill="#f4c430" font-family="Cinzel" font-weight="800" font-size="14">A</text>
+          <circle cx="120" cy="65" r="6" fill="#ff4dd2"/>
+          <circle cx="220" cy="40" r="6" fill="#f4c430"/>
+          <circle cx="380" cy="40" r="6" fill="#00ffa3"/>
+          <circle cx="480" cy="65" r="6" fill="#00e0ff"/>
+          <g stroke="rgba(170,179,214,.3)" stroke-width="1" stroke-dasharray="3 5">
+            <line x1="120" y1="65" x2="280" y2="65"/>
+            <line x1="320" y1="65" x2="480" y2="65"/>
+          </g>
+        </svg>
+      </div>
+    </a>
+
+    <a class="card" href="asgard-demo.html">
+      <div class="card-head">
+        <div class="num">02 · LIVE DEMO</div>
+        <div class="arrow">→</div>
+      </div>
+      <h2>The Demo Center</h2>
+      <div class="role">6 Scenarios · Animated · Interactive</div>
+      <p>See Asgard in action. Six live mockups walk through real use cases: EMR assistant, SAP pen-test, auto-PR, multi-agent orchestration, gateway log, autoscaling runtime.</p>
+      <div class="meta-row">
+        <span class="pill emerald">For Hospitals</span>
+        <span class="pill gold">For Demos</span>
+        <span class="pill">Live · clickable</span>
+      </div>
+      <div class="preview">
+        <svg viewBox="0 0 600 130" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#00e0ff" stop-opacity=".25"/>
+              <stop offset="100%" stop-color="#ff4dd2" stop-opacity=".15"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="130" fill="url(#g2)"/>
+          <!-- Mock dashboard rows -->
+          <g opacity=".9">
+            <rect x="40" y="20" width="180" height="14" rx="3" fill="rgba(244,196,48,.15)" stroke="rgba(244,196,48,.4)"/>
+            <rect x="40" y="42" width="140" height="10" rx="3" fill="rgba(0,224,255,.12)"/>
+            <rect x="40" y="60" width="160" height="10" rx="3" fill="rgba(0,255,163,.1)"/>
+            <rect x="40" y="78" width="120" height="10" rx="3" fill="rgba(255,77,210,.1)"/>
+            <rect x="40" y="96" width="100" height="10" rx="3" fill="rgba(170,179,214,.1)"/>
+
+            <rect x="260" y="20" width="120" height="86" rx="6" fill="rgba(10,14,39,.6)" stroke="rgba(170,179,214,.15)"/>
+            <circle cx="320" cy="55" r="20" fill="none" stroke="rgba(244,196,48,.5)" stroke-width="6" stroke-dasharray="100 60"/>
+            <text x="320" y="59" text-anchor="middle" fill="#f4c430" font-family="Cinzel" font-size="12" font-weight="700">71%</text>
+            <rect x="270" y="84" width="100" height="6" rx="2" fill="rgba(0,224,255,.2)"/>
+            <rect x="270" y="92" width="80" height="6" rx="2" fill="rgba(0,255,163,.2)"/>
+
+            <rect x="420" y="20" width="140" height="86" rx="6" fill="rgba(10,14,39,.6)" stroke="rgba(170,179,214,.15)"/>
+            <g>
+              <circle cx="440" cy="40" r="4" fill="#00ffa3"/>
+              <rect x="450" y="36" width="90" height="8" rx="2" fill="rgba(0,255,163,.15)"/>
+              <circle cx="440" cy="58" r="4" fill="#f4c430"/>
+              <rect x="450" y="54" width="70" height="8" rx="2" fill="rgba(244,196,48,.15)"/>
+              <circle cx="440" cy="76" r="4" fill="#ff5f6d"/>
+              <rect x="450" y="72" width="100" height="8" rx="2" fill="rgba(255,95,109,.15)"/>
+              <circle cx="440" cy="94" r="4" fill="#00e0ff"/>
+              <rect x="450" y="90" width="60" height="8" rx="2" fill="rgba(0,224,255,.15)"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </a>
+
+  </div>
+
+  <footer>
+    <div class="brand"><div class="logo" style="width:30px;height:30px;font-size:14px;">A</div><span style="font-size:12px;">ASGARD · BY MEGAWIZ</span></div>
+    <div class="links">
+      <a href="https://megawiz.co.th" target="_blank" rel="noopener">megawiz.co.th</a>
+      <a href="https://github.com/MegaWiz-Dev-Team/Asgard" target="_blank" rel="noopener">GitHub</a>
+      <a href="asgard-onepage.html">Overview</a>
+      <a href="asgard-demo.html">Demo</a>
+    </div>
+    <div class="copy">© 2026 MegaWiz · Sovereign AI OS</div>
+  </footer>
+</div>
+</body>
+</html>

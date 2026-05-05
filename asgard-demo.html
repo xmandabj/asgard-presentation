@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Asgard — Live Product Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-0: #05070f;
+    --bg-1: #0a0e27;
+    --bg-2: #111638;
+    --bg-3: #1a2050;
+    --ink: #e8edff;
+    --ink-soft: #aab3d6;
+    --ink-mute: #6b75a0;
+    --gold: #f4c430;
+    --gold-soft: #ffd866;
+    --cyan: #00e0ff;
+    --magenta: #ff4dd2;
+    --emerald: #00ffa3;
+    --rose: #ff5f6d;
+    --amber: #ffa630;
+    --line: rgba(170,179,214,.14);
+    --line-2: rgba(170,179,214,.08);
+    --card: rgba(20,26,60,.55);
+    --card-hi: rgba(30,38,82,.7);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg-0); color: var(--ink); font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden;
+  }
+  body { line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
+  .cinzel { font-family: 'Cinzel', serif; letter-spacing: .04em; }
+
+  /* Cosmic backdrop */
+  .cosmos {
+    position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 0%, rgba(0,224,255,.06), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 30%, rgba(255,77,210,.05), transparent 60%),
+      linear-gradient(180deg, #05070f 0%, #0a0e27 50%, #05070f 100%);
+  }
+  .stars {
+    position: fixed; inset: 0; z-index: -1; opacity: .4; pointer-events: none;
+    background-image:
+      radial-gradient(1px 1px at 25% 30%, #fff, transparent),
+      radial-gradient(1px 1px at 75% 60%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 50% 80%, #ffd866, transparent),
+      radial-gradient(1px 1px at 85% 25%, #fff, transparent),
+      radial-gradient(1px 1px at 40% 50%, #fff, transparent);
+    animation: twinkle 6s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: .3; } to { opacity: .55; } }
+
+  /* ============ App shell ============ */
+  .app {
+    display: grid; grid-template-columns: 280px 1fr;
+    min-height: 100vh; max-width: 1480px; margin: 0 auto;
+  }
+  .topbar {
+    grid-column: 1 / -1; padding: 16px 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    background: rgba(5,7,15,.7); backdrop-filter: blur(14px); position: sticky; top: 0; z-index: 30;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-family: 'Cinzel', serif; font-weight: 700; letter-spacing: .15em; }
+  .brand .logo {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: conic-gradient(from 180deg, var(--gold), var(--cyan), var(--magenta), var(--gold));
+    display: grid; place-items: center; font-family: 'Cinzel'; color: #000; font-weight: 800;
+    box-shadow: 0 0 20px rgba(244,196,48,.35);
+  }
+  .crumb { color: var(--ink-mute); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+  .topbar .right { display: flex; align-items: center; gap: 14px; }
+  .pill {
+    padding: 6px 12px; border-radius: 100px; font-size: 11px; font-weight: 600;
+    background: rgba(0,255,163,.1); color: var(--emerald); border: 1px solid rgba(0,255,163,.3);
+    display: inline-flex; align-items: center; gap: 6px; letter-spacing: .08em; text-transform: uppercase;
+  }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); animation: blink 1.5s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+  .pill.gold { background: rgba(244,196,48,.1); color: var(--gold-soft); border-color: rgba(244,196,48,.3); }
+  .pill.gold .dot { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+  .pill.cyan { background: rgba(0,224,255,.08); color: var(--cyan); border-color: rgba(0,224,255,.3); }
+  .pill.rose { background: rgba(255,95,109,.1); color: var(--rose); border-color: rgba(255,95,109,.3); }
+  .pill.amber { background: rgba(255,166,48,.1); color: var(--amber); border-color: rgba(255,166,48,.3); }
+  .pill.muted { background: rgba(170,179,214,.08); color: var(--ink-soft); border-color: var(--line); }
+  .pill.muted .dot { background: var(--ink-soft); box-shadow: none; animation: none; }
+
+  .topbar a.back { color: var(--ink-soft); font-size: 13px; }
+  .topbar a.back:hover { color: var(--gold-soft); }
+
+  /* ============ Sidebar ============ */
+  .side {
+    border-right: 1px solid var(--line);
+    padding: 28px 18px; min-height: calc(100vh - 65px);
+    background: rgba(5,7,15,.4);
+  }
+  .side h4 {
+    font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-mute);
+    padding: 0 10px 12px; font-weight: 700;
+  }
+  .scenario-list { display: flex; flex-direction: column; gap: 4px; }
+  .scenario {
+    padding: 14px 14px; border-radius: 12px; display: flex; gap: 12px;
+    align-items: flex-start; transition: background .2s, border-color .2s;
+    border: 1px solid transparent; cursor: pointer; text-align: left; width: 100%;
+  }
+  .scenario:hover { background: rgba(170,179,214,.05); }
+  .scenario.active { background: rgba(244,196,48,.08); border-color: rgba(244,196,48,.25); }
+  .scenario .glyph {
+    width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+    background: rgba(244,196,48,.1); display: grid; place-items: center; font-size: 18px;
+    border: 1px solid rgba(244,196,48,.2);
+  }
+  .scenario.active .glyph { background: linear-gradient(135deg, var(--gold), var(--gold-soft)); color: #1a1505; border-color: transparent; }
+  .scenario .name { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .scenario .meta { font-size: 11px; color: var(--ink-mute); margin-top: 2px; letter-spacing: .04em; }
+  .scenario .audience { display: inline-block; margin-top: 6px; font-size: 10px; padding: 2px 8px; border-radius: 100px; background: rgba(0,224,255,.08); color: var(--cyan); border: 1px solid rgba(0,224,255,.2); }
+
+  /* ============ Main ============ */
+  .main { padding: 28px 32px 60px; min-width: 0; }
+  .scene-head {
+    display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center;
+    margin-bottom: 18px;
+  }
+  .scene-head h1 { font-family: 'Cinzel', serif; font-size: 30px; font-weight: 700; letter-spacing: .03em; }
+  .scene-head .sub { color: var(--ink-soft); font-size: 14px; margin-top: 6px; max-width: 720px; }
+  .scene-head .actions { display: flex; gap: 10px; }
+  .btn {
+    padding: 10px 18px; border-radius: 100px; font-weight: 600; font-size: 13px;
+    transition: transform .2s, background .2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), var(--gold-soft)); color: #1a1505;
+    box-shadow: 0 8px 24px rgba(244,196,48,.25);
+  }
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .btn-ghost { border: 1px solid var(--line); color: var(--ink); }
+  .btn-ghost:hover { background: rgba(170,179,214,.06); }
+
+  /* Scene card containers */
+  .scene { display: none; }
+  .scene.active { display: block; animation: fadeIn .4s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* Generic panels */
+  .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    overflow: hidden; min-height: 200px;
+  }
+  .panel.solid { background: rgba(10,14,39,.7); }
+  .panel-head {
+    padding: 14px 18px; border-bottom: 1px solid var(--line-2);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .panel-head h3 { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+  .panel-body { padding: 18px; }
+
+  /* Stats */
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .stat-card { padding: 18px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+  .stat-card .lbl { font-size: 11px; color: var(--ink-mute); letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+  .stat-card .val { font-family: 'Cinzel'; font-size: 28px; color: var(--gold); margin-top: 8px; font-weight: 700; }
+  .stat-card .val.cyan { color: var(--cyan); }
+  .stat-card .val.emerald { color: var(--emerald); }
+  .stat-card .val.rose { color: var(--rose); }
+  .stat-card .delta { font-size: 11px; color: var(--ink-mute); margin-top: 4px; }
+
+  /* ===== Scene 1: EMR Assistant ===== */
+  .chat {
+    height: 480px; display: flex; flex-direction: column;
+    background: linear-gradient(180deg, rgba(20,26,60,.4), rgba(10,14,39,.7));
+  }
+  .chat .stream { flex: 1; padding: 20px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .msg { max-width: 85%; padding: 12px 16px; border-radius: 14px; font-size: 14px; line-height: 1.55; }
+  .msg.user { align-self: flex-end; background: rgba(0,224,255,.08); border: 1px solid rgba(0,224,255,.2); border-bottom-right-radius: 4px; }
+  .msg.user .meta { font-size: 10px; color: var(--ink-mute); margin-bottom: 4px; letter-spacing: .08em; text-transform: uppercase; }
+  .msg.bot { align-self: flex-start; background: rgba(244,196,48,.06); border: 1px solid rgba(244,196,48,.2); border-bottom-left-radius: 4px; }
+  .msg.bot .who { font-family: 'Cinzel'; font-size: 11px; color: var(--gold-soft); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .msg .typing { display: inline-flex; gap: 3px; padding: 4px 0; }
+  .msg .typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--gold-soft); animation: bounce 1.2s infinite; }
+  .msg .typing span:nth-child(2) { animation-delay: .2s; }
+  .msg .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes bounce { 0%,80%,100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-5px); opacity: 1; } }
+  .chat .composer { padding: 14px 18px; border-top: 1px solid var(--line-2); display: flex; gap: 10px; align-items: center; }
+  .chat .composer input { flex: 1; background: rgba(170,179,214,.06); border: 1px solid var(--line); border-radius: 100px; padding: 10px 16px; color: var(--ink); font-family: inherit; font-size: 13px; }
+  .chat .composer input:focus { outline: none; border-color: rgba(244,196,48,.4); }
+
+  /* Trace log (right panel) */
+  .trace { padding: 12px 6px; }
+  .trace-item {
+    padding: 12px 14px; border-radius: 10px; margin-bottom: 8px;
+    border: 1px solid var(--line); background: rgba(10,14,39,.6);
+    opacity: .35; transition: all .35s;
+  }
+  .trace-item.done { opacity: 1; border-color: rgba(0,255,163,.25); background: rgba(0,255,163,.04); }
+  .trace-item.active { opacity: 1; border-color: rgba(244,196,48,.5); background: rgba(244,196,48,.06); box-shadow: 0 0 0 1px rgba(244,196,48,.2), 0 4px 14px rgba(244,196,48,.08); }
+  .trace-item .row { display: flex; align-items: center; justify-content: space-between; }
+  .trace-item .who { font-family: 'Cinzel'; font-size: 12px; letter-spacing: .12em; }
+  .trace-item .ms { font-family: 'JetBrains Mono'; font-size: 11px; color: var(--ink-mute); }
+  .trace-item .what { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
+  .trace-item.active .who { color: var(--gold); }
+  .trace-item.done .who { color: var(--emerald); }
+  .perimeter-box {
+    margin-top: 14px; padding: 14px; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(0,255,163,.05), rgba(244,196,48,.04));
+    border: 1px dashed rgba(0,255,163,.3); text-align: center;
+  }
+  .perimeter-box .big { font-family: 'Cinzel'; font-size: 26px; color: var(--emerald); font-weight: 700; }
+  .perimeter-box .lbl { font-size: 11px; color: var(--ink-soft); letter-spacing: .12em; text-transform: uppercase; margin-top: 4px; }
+
+  /* ===== Scene 2: Huginn dashboard ===== */
+  .heatbar { height: 110px; padding: 16px 18px; }
+  .heatbar svg { width: 100%; height: 100%; }
+
+  .scan-progress { padding: 16px 18px; }
+  .scan-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line-2); }
+  .scan-row:last-child { border: none; }
+  .scan-row .name { flex: 1; font-size: 13px; color: var(--ink); }
+  .scan-row .icon { width: 26px; height: 26px; border-radius: 8px; background: rgba(0,224,255,.08); border: 1px solid rgba(0,224,255,.2); display: grid; place-items: center; font-size: 14px; color: var(--cyan); }
+  .scan-row .pct { font-family: 'JetBrains Mono'; font-size: 11px; color: var(--ink-mute); width: 40px; text-align: right; }
+  .scan-row .bar { flex: 0 0 100px; height: 6px; background: rgba(170,179,214,.1); border-radius: 100px; overflow: hidden; }
+  .scan-row .bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--cyan), var(--gold)); width: 0%; transition: width 1.6s ease-out; }
+
+  .findings { padding: 0; max-height: 380px; overflow-y: auto; }
+  .find-item {
+    padding: 14px 18px; border-bottom: 1px solid var(--line-2);
+    display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center;
+    opacity: 0; transform: translateX(20px);
+  }
+  .find-item.in { opacity: 1; transform: none; transition: all .4s; }
+  .find-item .sev {
+    width: 64px; padding: 4px 8px; border-radius: 6px; font-size: 10px;
+    font-weight: 700; letter-spacing: .1em; text-transform: uppercase; text-align: center;
+  }
+  .sev.crit { background: rgba(255,95,109,.15); color: var(--rose); border: 1px solid rgba(255,95,109,.4); }
+  .sev.high { background: rgba(255,166,48,.12); color: var(--amber); border: 1px solid rgba(255,166,48,.35); }
+  .sev.med { background: rgba(244,196,48,.1); color: var(--gold-soft); border: 1px solid rgba(244,196,48,.3); }
+  .sev.low { background: rgba(0,224,255,.08); color: var(--cyan); border: 1px solid rgba(0,224,255,.25); }
+  .find-item .body .title { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .find-item .body .meta { font-size: 11px; color: var(--ink-mute); font-family: 'JetBrains Mono'; margin-top: 3px; }
+  .find-item .act { font-size: 11px; color: var(--cyan); padding: 4px 10px; border-radius: 100px; border: 1px solid rgba(0,224,255,.3); }
+
+  /* ===== Scene 3: Muninn PR ===== */
+  .pr-head { padding: 22px 22px 14px; }
+  .pr-title { font-size: 22px; font-weight: 600; }
+  .pr-title .num { color: var(--ink-mute); font-weight: 400; }
+  .pr-meta { display: flex; gap: 14px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .pr-meta .author { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .pr-meta .avatar { width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), var(--magenta)); display: grid; place-items: center; font-family: 'Cinzel'; font-weight: 700; font-size: 12px; color: #1a1505; }
+  .pr-meta .branches { font-family: 'JetBrains Mono'; font-size: 12px; color: var(--ink-soft); }
+  .pr-meta .branches code { padding: 2px 8px; border-radius: 6px; background: rgba(170,179,214,.08); border: 1px solid var(--line); }
+  .pr-tabs { display: flex; gap: 6px; padding: 0 22px; border-bottom: 1px solid var(--line-2); }
+  .pr-tabs .ptab { padding: 10px 14px; font-size: 13px; color: var(--ink-soft); border-bottom: 2px solid transparent; }
+  .pr-tabs .ptab.active { color: var(--ink); border-color: var(--gold); }
+  .pr-checks { padding: 14px 22px; border-bottom: 1px solid var(--line-2); display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .check-pill { padding: 10px 12px; border-radius: 10px; background: rgba(0,255,163,.05); border: 1px solid rgba(0,255,163,.2); font-size: 12px; display: flex; align-items: center; gap: 8px; color: var(--emerald); }
+  .check-pill .ico { width: 18px; height: 18px; border-radius: 50%; background: var(--emerald); color: #052015; display: grid; place-items: center; font-weight: 800; font-size: 11px; }
+  .check-pill .meta { color: var(--ink-mute); font-size: 11px; margin-left: auto; font-family: 'JetBrains Mono'; }
+
+  .diff { padding: 0 22px 22px; }
+  .diff-file { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .diff-file .filename { padding: 10px 14px; background: rgba(170,179,214,.04); border-bottom: 1px solid var(--line-2); font-family: 'JetBrains Mono'; font-size: 12px; color: var(--ink-soft); display: flex; justify-content: space-between; }
+  .diff-file .filename .stats { display: flex; gap: 10px; }
+  .diff-file .filename .add { color: var(--emerald); }
+  .diff-file .filename .rem { color: var(--rose); }
+  .diff-body { font-family: 'JetBrains Mono'; font-size: 12px; line-height: 1.6; }
+  .diff-body .ln { display: grid; grid-template-columns: 50px 50px 1fr; }
+  .diff-body .ln .gutter { padding: 0 8px; text-align: right; color: var(--ink-mute); font-size: 11px; }
+  .diff-body .ln .code { padding: 0 12px; white-space: pre; overflow-x: auto; }
+  .diff-body .ln.add { background: rgba(0,255,163,.06); }
+  .diff-body .ln.add .code::before { content: '+ '; color: var(--emerald); }
+  .diff-body .ln.rem { background: rgba(255,95,109,.06); }
+  .diff-body .ln.rem .code::before { content: '− '; color: var(--rose); }
+
+  /* ===== Scene 4: Odin orchestration ===== */
+  .orch-canvas { height: 460px; position: relative; padding: 0; }
+  .orch-canvas svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .orch-node {
+    position: absolute; transform: translate(-50%, -50%);
+    padding: 12px 18px; border-radius: 14px;
+    background: linear-gradient(135deg, rgba(20,26,60,.95), rgba(30,38,82,.85));
+    border: 1px solid var(--line); min-width: 140px;
+    text-align: center; box-shadow: 0 6px 16px rgba(0,0,0,.5);
+    transition: all .35s;
+  }
+  .orch-node[data-state='idle'] { opacity: .55; }
+  .orch-node[data-state='active'] { border-color: rgba(244,196,48,.6); box-shadow: 0 0 0 4px rgba(244,196,48,.12), 0 8px 24px rgba(244,196,48,.15); transform: translate(-50%, -50%) scale(1.06); }
+  .orch-node[data-state='done'] { border-color: rgba(0,255,163,.4); }
+  .orch-node .name { font-family: 'Cinzel'; font-size: 14px; letter-spacing: .08em; }
+  .orch-node .state { font-size: 10px; color: var(--ink-mute); margin-top: 4px; letter-spacing: .12em; text-transform: uppercase; }
+  .orch-node[data-state='active'] .state { color: var(--gold); }
+  .orch-node[data-state='done'] .state { color: var(--emerald); }
+  .orch-task-input {
+    margin: 14px 18px; padding: 14px 16px;
+    background: rgba(0,224,255,.05); border: 1px solid rgba(0,224,255,.25);
+    border-radius: 12px; font-family: 'JetBrains Mono'; font-size: 13px; color: var(--cyan);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .orch-task-input::before { content: '$'; color: var(--ink-mute); }
+
+  .orch-log { padding: 12px 18px 18px; max-height: 200px; overflow-y: auto; font-family: 'JetBrains Mono'; font-size: 12px; line-height: 1.7; border-top: 1px solid var(--line-2); }
+  .orch-log .l { color: var(--ink-soft); display: flex; gap: 10px; opacity: 0; transform: translateY(4px); transition: all .3s; }
+  .orch-log .l.in { opacity: 1; transform: none; }
+  .orch-log .l .t { color: var(--ink-mute); }
+  .orch-log .l .who { font-weight: 600; }
+  .who-odin { color: var(--gold); }
+  .who-huginn { color: var(--cyan); }
+  .who-muninn { color: var(--magenta); }
+  .who-heimdall { color: #ff9be0; }
+  .who-bifrost { color: var(--emerald); }
+  .who-system { color: var(--ink-mute); }
+
+  /* ===== Scene 5: Heimdall gateway ===== */
+  .req-table { width: 100%; }
+  .req-row { display: grid; grid-template-columns: 60px 90px 1fr 90px 90px 70px; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line-2); align-items: center; font-size: 12px; }
+  .req-row.head { background: rgba(170,179,214,.04); color: var(--ink-mute); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
+  .req-row.live { animation: slideIn .4s ease-out; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .req-row .ts { color: var(--ink-mute); font-family: 'JetBrains Mono'; }
+  .req-row .prov { font-family: 'JetBrains Mono'; font-size: 11px; }
+  .req-row .prompt { color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .req-row .prompt .mask { background: rgba(255,77,210,.15); color: var(--magenta); padding: 1px 6px; border-radius: 4px; font-family: 'JetBrains Mono'; font-size: 11px; }
+  .req-row .lat, .req-row .cost { color: var(--ink-soft); font-family: 'JetBrains Mono'; }
+  .req-row .stat-pill { font-size: 10px; padding: 2px 8px; border-radius: 100px; text-align: center; font-weight: 700; }
+  .stat-pill.ok { background: rgba(0,255,163,.1); color: var(--emerald); }
+  .stat-pill.err { background: rgba(255,95,109,.1); color: var(--rose); }
+
+  .donut-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 18px; }
+  .donut-card { padding: 16px; background: rgba(10,14,39,.5); border-radius: 12px; border: 1px solid var(--line); text-align: center; }
+  .donut-card svg { width: 100px; height: 100px; }
+  .donut-card .name { font-size: 12px; color: var(--ink-soft); margin-top: 8px; font-weight: 600; }
+  .donut-card .pct { font-family: 'Cinzel'; font-size: 22px; color: var(--gold); font-weight: 700; }
+
+  /* ===== Scene 6: Bifrost runtime ===== */
+  .cluster {
+    padding: 22px; min-height: 380px;
+    background:
+      linear-gradient(rgba(170,179,214,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(170,179,214,.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .nodes-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .node-card2 {
+    padding: 14px; border-radius: 12px; background: rgba(10,14,39,.7); border: 1px solid var(--line);
+  }
+  .node-card2 .head { display: flex; justify-content: space-between; align-items: center; }
+  .node-card2 .name { font-family: 'JetBrains Mono'; font-size: 11px; color: var(--ink-soft); }
+  .node-card2 .health { font-size: 9px; padding: 2px 6px; border-radius: 100px; background: rgba(0,255,163,.1); color: var(--emerald); border: 1px solid rgba(0,255,163,.3); font-weight: 700; }
+  .pods { margin-top: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .pod {
+    aspect-ratio: 1/1; border-radius: 6px;
+    background: rgba(170,179,214,.06); border: 1px solid var(--line); transition: all .4s;
+  }
+  .pod.live { background: rgba(0,255,163,.15); border-color: rgba(0,255,163,.4); box-shadow: 0 0 8px rgba(0,255,163,.2); }
+  .pod.scaling { background: rgba(244,196,48,.15); border-color: rgba(244,196,48,.4); animation: scaling 1s ease-in-out infinite; }
+  @keyframes scaling { 50% { transform: scale(.92); opacity: .7; } }
+  .node-card2 .meta { display: flex; justify-content: space-between; margin-top: 10px; font-size: 10px; color: var(--ink-mute); font-family: 'JetBrains Mono'; }
+
+  .chart-strip { padding: 16px 22px; border-top: 1px solid var(--line-2); }
+  .chart-strip svg { width: 100%; height: 100px; }
+
+  /* footer summary card */
+  .summary {
+    margin-top: 18px; padding: 18px 22px; border-radius: 16px;
+    background: linear-gradient(135deg, rgba(244,196,48,.06), rgba(0,224,255,.04));
+    border: 1px solid rgba(244,196,48,.2);
+    display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: center;
+  }
+  .summary .who { font-family: 'Cinzel'; font-size: 13px; letter-spacing: .12em; color: var(--gold-soft); margin-bottom: 4px; }
+  .summary .what { font-size: 14px; color: var(--ink); }
+  .summary .what em { font-style: normal; color: var(--gold-soft); font-weight: 600; }
+
+  /* responsive */
+  @media (max-width: 1080px) {
+    .app { grid-template-columns: 220px 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .pr-checks, .stat-row { grid-template-columns: 1fr 1fr; }
+    .donut-row { grid-template-columns: 1fr; }
+    .nodes-grid { grid-template-columns: repeat(2, 1fr); }
+    .req-row { grid-template-columns: 50px 1fr 60px; }
+    .req-row .prov, .req-row .lat { display: none; }
+  }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; }
+    .side { display: none; }
+    .scene-head { grid-template-columns: 1fr; }
+    .stat-row { grid-template-columns: 1fr 1fr; }
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgba(170,179,214,.15); border-radius: 100px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+<div class="cosmos"></div>
+<div class="stars"></div>
+
+<div class="app">
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:18px;">
+      <div class="brand">
+        <div class="logo">A</div>
+        <span>ASGARD</span>
+      </div>
+      <span class="crumb">/ Live Demo Center</span>
+    </div>
+    <div class="right">
+      <span class="pill"><span class="dot"></span>All Systems Operational</span>
+      <span class="pill gold"><span class="dot"></span>On-Premise</span>
+      <a href="asgard-onepage.html" class="back">← Overview</a>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <h4>Scenarios</h4>
+    <div class="scenario-list" id="scList">
+      <button class="scenario active" data-scene="emr">
+        <div class="glyph">🏥</div>
+        <div>
+          <div class="name">EMR Assistant</div>
+          <div class="meta">Odin · Heimdall</div>
+          <span class="audience">Hospital</span>
+        </div>
+      </button>
+      <button class="scenario" data-scene="huginn">
+        <div class="glyph">🐦‍⬛</div>
+        <div>
+          <div class="name">SAP Pen-Test</div>
+          <div class="meta">Huginn live scan</div>
+          <span class="audience">Enterprise</span>
+        </div>
+      </button>
+      <button class="scenario" data-scene="muninn">
+        <div class="glyph">⚙️</div>
+        <div>
+          <div class="name">Auto-Code PR</div>
+          <div class="meta">Muninn fixing CVEs</div>
+          <span class="audience">Engineering</span>
+        </div>
+      </button>
+      <button class="scenario" data-scene="odin">
+        <div class="glyph">👁️</div>
+        <div>
+          <div class="name">Multi-Agent Plan</div>
+          <div class="meta">Odin orchestrates</div>
+          <span class="audience">All teams</span>
+        </div>
+      </button>
+      <button class="scenario" data-scene="heimdall">
+        <div class="glyph">🛡️</div>
+        <div>
+          <div class="name">LLM Gateway</div>
+          <div class="meta">Heimdall live log</div>
+          <span class="audience">Compliance</span>
+        </div>
+      </button>
+      <button class="scenario" data-scene="bifrost">
+        <div class="glyph">🌈</div>
+        <div>
+          <div class="name">Agent Runtime</div>
+          <div class="meta">Bifrost autoscaling</div>
+          <span class="audience">DevOps</span>
+        </div>
+      </button>
+    </div>
+
+    <h4 style="margin-top: 28px;">Quick Stats</h4>
+    <div style="padding: 8px 12px;">
+      <div style="font-size:11px;color:var(--ink-mute);">Avg latency</div>
+      <div style="font-family:'Cinzel';font-size:22px;color:var(--gold);">2.3s</div>
+      <div style="font-size:11px;color:var(--ink-mute);margin-top:14px;">Bytes leaked</div>
+      <div style="font-family:'Cinzel';font-size:22px;color:var(--emerald);">0</div>
+      <div style="font-size:11px;color:var(--ink-mute);margin-top:14px;">Active agents</div>
+      <div style="font-family:'Cinzel';font-size:22px;color:var(--cyan);">128</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ============ SCENE: EMR ============ -->
+    <section class="scene active" id="scene-emr">
+      <div class="scene-head">
+        <div>
+          <h1>🏥 EMR Assistant — Bangkok General Hospital</h1>
+          <div class="sub">A nurse asks Odin to summarize a patient's history. Watch Heimdall mask PII and route the call to the on-prem Llama instance — no data leaves the hospital network.</div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-ghost" id="emr-reset">Reset</button>
+          <button class="btn btn-primary" id="emr-run">▶ Run Demo</button>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card"><div class="lbl">Patients Today</div><div class="val">847</div><div class="delta">+12 vs yesterday</div></div>
+        <div class="stat-card"><div class="lbl">AI Queries</div><div class="val cyan">2,134</div><div class="delta">−68% nurse note time</div></div>
+        <div class="stat-card"><div class="lbl">Bytes Egressed</div><div class="val emerald">0</div><div class="delta">Air-gapped</div></div>
+        <div class="stat-card"><div class="lbl">Avg Response</div><div class="val">3.8s</div><div class="delta">on local Llama 3</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>💬 Asgard EMR Assistant</h3>
+            <span class="pill cyan"><span class="dot" style="background:var(--cyan);box-shadow:0 0 8px var(--cyan);"></span>Connected to HIS</span>
+          </div>
+          <div class="chat">
+            <div class="stream" id="emrStream">
+              <div class="msg user">
+                <div class="meta">Nurse Siriporn · 14:32</div>
+                Summarize patient #4729's last 18 months of cardiology visits. Highlight anything that affects today's discharge plan.
+              </div>
+            </div>
+            <div class="composer">
+              <input placeholder="Ask anything about a patient — summaries, drug interactions, discharge plans…" disabled />
+              <span class="pill muted"><span class="dot"></span>PDPA Mode</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel solid">
+          <div class="panel-head">
+            <h3>🔍 Live Trace</h3>
+            <span class="mono" style="font-size:11px;color:var(--ink-mute);" id="emrTimer">0.0s</span>
+          </div>
+          <div class="trace" id="emrTrace">
+            <div class="trace-item" data-step="0">
+              <div class="row"><span class="who">› BENINE</span><span class="ms">—</span></div>
+              <div class="what">Receive nurse query · validate session</div>
+            </div>
+            <div class="trace-item" data-step="1">
+              <div class="row"><span class="who">› ODIN</span><span class="ms">—</span></div>
+              <div class="what">Plan: fetch EMR → mask PII → summarize → check drug interactions</div>
+            </div>
+            <div class="trace-item" data-step="2">
+              <div class="row"><span class="who">› HEIMDALL</span><span class="ms">—</span></div>
+              <div class="what">Detected 3 PII fields · masked NAME, DOB, ID before LLM call</div>
+            </div>
+            <div class="trace-item" data-step="3">
+              <div class="row"><span class="who">› LLM (local Llama 3)</span><span class="ms">—</span></div>
+              <div class="what">Inference on GPU pool · 178 tokens generated</div>
+            </div>
+            <div class="trace-item" data-step="4">
+              <div class="row"><span class="who">› HEIMDALL</span><span class="ms">—</span></div>
+              <div class="what">Re-hydrate masked fields · audit log written</div>
+            </div>
+            <div class="trace-item" data-step="5">
+              <div class="row"><span class="who">› ODIN</span><span class="ms">—</span></div>
+              <div class="what">Cross-check with drug interaction DB · format response</div>
+            </div>
+          </div>
+          <div class="perimeter-box">
+            <div class="big" id="emrEgress">0 bytes</div>
+            <div class="lbl">Data egressed to public internet</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div>
+          <div class="who">⌘ OUTCOME</div>
+          <div class="what">A 78-page chart distilled into a <em>4-second readable summary</em> — without a single byte of patient data leaving the hospital perimeter. Audit log automatically generated for PDPA compliance.</div>
+        </div>
+        <span class="pill"><span class="dot"></span>PDPA Compliant</span>
+      </div>
+    </section>
+
+    <!-- ============ SCENE: HUGINN ============ -->
+    <section class="scene" id="scene-huginn">
+      <div class="scene-head">
+        <div>
+          <h1>🐦‍⬛ Huginn — Continuous SAP Pen-Test</h1>
+          <div class="sub">Huginn scans your SAP environment, web apps, and APIs for OWASP Top-10, segregation-of-duties violations, and CVEs. Watch a live scan run and findings populate.</div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-ghost" id="hg-reset">Reset</button>
+          <button class="btn btn-primary" id="hg-run">▶ Start Scan</button>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card"><div class="lbl">Total Findings</div><div class="val rose" id="hgTotal">0</div><div class="delta">across all surfaces</div></div>
+        <div class="stat-card"><div class="lbl">Critical</div><div class="val rose" id="hgCrit">0</div><div class="delta">SLA: 24h</div></div>
+        <div class="stat-card"><div class="lbl">Auto-Tickets</div><div class="val cyan" id="hgTix">0</div><div class="delta">opened in Jira</div></div>
+        <div class="stat-card"><div class="lbl">Compliance Score</div><div class="val emerald" id="hgScore">94</div><div class="delta">CIS Benchmark v8</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>📡 Active Surfaces</h3>
+              <span class="pill cyan" id="hgPhase"><span class="dot" style="background:var(--cyan);box-shadow:0 0 8px var(--cyan);"></span>Idle</span>
+            </div>
+            <div class="scan-progress" id="hgSurfaces">
+              <div class="scan-row" data-name="SAP S/4HANA Production">
+                <div class="icon">🗄</div>
+                <div class="name">SAP S/4HANA Production</div>
+                <div class="bar"><span></span></div>
+                <div class="pct">0%</div>
+              </div>
+              <div class="scan-row" data-name="HIS Web Portal">
+                <div class="icon">🌐</div>
+                <div class="name">HIS Web Portal · /portal/*</div>
+                <div class="bar"><span></span></div>
+                <div class="pct">0%</div>
+              </div>
+              <div class="scan-row" data-name="Pharmacy API">
+                <div class="icon">⚕</div>
+                <div class="name">Pharmacy REST API · 47 endpoints</div>
+                <div class="bar"><span></span></div>
+                <div class="pct">0%</div>
+              </div>
+              <div class="scan-row" data-name="Active Directory">
+                <div class="icon">🔑</div>
+                <div class="name">Active Directory · 1,243 users</div>
+                <div class="bar"><span></span></div>
+                <div class="pct">0%</div>
+              </div>
+              <div class="scan-row" data-name="Backup System">
+                <div class="icon">💾</div>
+                <div class="name">Backup System · 18 jobs</div>
+                <div class="bar"><span></span></div>
+                <div class="pct">0%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:18px;">
+            <div class="panel-head"><h3>📊 Findings by Severity</h3></div>
+            <div class="heatbar">
+              <svg viewBox="0 0 600 80" preserveAspectRatio="none">
+                <g id="hgHeat">
+                  <rect x="0" y="0" width="600" height="80" fill="rgba(170,179,214,.04)"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>🚨 Live Findings</h3>
+            <span class="mono" style="font-size:11px;color:var(--ink-mute);" id="hgFound">—</span>
+          </div>
+          <div class="findings" id="hgFindings"></div>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div>
+          <div class="who">⌘ OUTCOME</div>
+          <div class="what">Huginn discovered <em>23 vulnerabilities including 2 critical SAP SoD violations</em> in 3 minutes — Odin auto-opened Jira tickets and dispatched Muninn to draft fixes for the patchable issues.</div>
+        </div>
+        <span class="pill amber"><span class="dot" style="background:var(--amber);box-shadow:0 0 8px var(--amber);"></span>Action Required</span>
+      </div>
+    </section>
+
+    <!-- ============ SCENE: MUNINN ============ -->
+    <section class="scene" id="scene-muninn">
+      <div class="scene-head">
+        <div>
+          <h1>⚙️ Muninn — Auto-Generated Pull Request</h1>
+          <div class="sub">A real PR created by Muninn in response to a CVE alert. Diff, CI checks, and review summary — all generated without a human writing a line of code.</div>
+        </div>
+        <div class="actions">
+          <a class="btn btn-ghost" href="#" onclick="return false;">View on GitHub</a>
+          <button class="btn btn-primary" onclick="alert('In production this merges the PR via the Bifrost runtime.');">Merge</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="pr-head">
+          <span class="pill"><span class="dot"></span>Open · ready to merge</span>
+          <div class="pr-title" style="margin-top:10px;">
+            fix(security): patch lodash CVE-2024-1928 across all services
+            <span class="num">#2847</span>
+          </div>
+          <div class="pr-meta">
+            <div class="author">
+              <div class="avatar">M</div>
+              <span><strong>Muninn-bot</strong> wants to merge <strong>3 commits</strong> into <code>main</code> from <code>muninn/cve-2024-1928</code></span>
+            </div>
+          </div>
+          <div class="pr-meta" style="margin-top:8px;">
+            <span class="pill cyan"><span class="dot" style="background:var(--cyan);box-shadow:0 0 8px var(--cyan);"></span>Auto-generated</span>
+            <span class="pill muted"><span class="dot"></span>12 files changed</span>
+            <span class="pill" style="background:rgba(0,255,163,.1);color:var(--emerald);border-color:rgba(0,255,163,.3);"><span class="dot"></span>+47 / −23</span>
+            <span class="pill amber"><span class="dot" style="background:var(--amber);box-shadow:0 0 8px var(--amber);"></span>CVE: 9.1 Critical</span>
+          </div>
+        </div>
+
+        <div class="pr-tabs">
+          <div class="ptab active">Conversation 1</div>
+          <div class="ptab">Commits 3</div>
+          <div class="ptab">Files changed 12</div>
+          <div class="ptab">Checks 8</div>
+        </div>
+
+        <div class="pr-checks">
+          <div class="check-pill"><div class="ico">✓</div>Lint <span class="meta">2.1s</span></div>
+          <div class="check-pill"><div class="ico">✓</div>Unit tests <span class="meta">1m 24s</span></div>
+          <div class="check-pill"><div class="ico">✓</div>Integration <span class="meta">3m 42s</span></div>
+          <div class="check-pill"><div class="ico">✓</div>SAST scan <span class="meta">52s</span></div>
+          <div class="check-pill"><div class="ico">✓</div>Container build <span class="meta">2m 18s</span></div>
+          <div class="check-pill"><div class="ico">✓</div>License audit <span class="meta">4s</span></div>
+          <div class="check-pill"><div class="ico">✓</div>Coverage 94% <span class="meta">+0.4%</span></div>
+          <div class="check-pill"><div class="ico">✓</div>Bundle size <span class="meta">−2.3kb</span></div>
+        </div>
+
+        <div class="diff">
+          <h4 style="font-family:'Inter';font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-soft);margin:18px 0 10px;">Muninn's Summary</h4>
+          <p style="color:var(--ink-soft);font-size:14px;">
+            Detected vulnerable <code style="background:rgba(170,179,214,.08);padding:1px 6px;border-radius:4px;">lodash@4.17.20</code> in 12 packages. CVE-2024-1928 allows prototype pollution via <code style="background:rgba(170,179,214,.08);padding:1px 6px;border-radius:4px;">_.zipObjectDeep</code>. Upgraded all instances to <code style="background:rgba(170,179,214,.08);padding:1px 6px;border-radius:4px;">4.17.21</code>, replaced 4 unsafe call sites with native equivalents, added regression tests. All breaking changes in transitive consumers verified.
+          </p>
+
+          <div class="diff-file">
+            <div class="filename">
+              <span>services/billing/package.json</span>
+              <span class="stats"><span class="add">+1</span><span class="rem">−1</span></span>
+            </div>
+            <div class="diff-body">
+              <div class="ln rem"><span class="gutter">23</span><span class="gutter"></span><span class="code">    "lodash": "^4.17.20",</span></div>
+              <div class="ln add"><span class="gutter"></span><span class="gutter">23</span><span class="code">    "lodash": "^4.17.21",</span></div>
+            </div>
+          </div>
+
+          <div class="diff-file">
+            <div class="filename">
+              <span>services/auth/src/utils/merge.ts</span>
+              <span class="stats"><span class="add">+8</span><span class="rem">−4</span></span>
+            </div>
+            <div class="diff-body">
+              <div class="ln"><span class="gutter">14</span><span class="gutter">14</span><span class="code">import { Profile } from '../types';</span></div>
+              <div class="ln rem"><span class="gutter">15</span><span class="gutter"></span><span class="code">import _ from 'lodash';</span></div>
+              <div class="ln"><span class="gutter">16</span><span class="gutter">15</span><span class="code"></span></div>
+              <div class="ln"><span class="gutter">17</span><span class="gutter">16</span><span class="code">export function mergeProfile(a: Profile, b: Profile): Profile {</span></div>
+              <div class="ln rem"><span class="gutter">18</span><span class="gutter"></span><span class="code">  return _.zipObjectDeep(Object.keys(a), Object.values({ ...a, ...b }));</span></div>
+              <div class="ln add"><span class="gutter"></span><span class="gutter">17</span><span class="code">  // Replaced unsafe lodash call (CVE-2024-1928) with safe native merge</span></div>
+              <div class="ln add"><span class="gutter"></span><span class="gutter">18</span><span class="code">  if (!a || typeof a !== 'object') throw new TypeError('mergeProfile: invalid input');</span></div>
+              <div class="ln add"><span class="gutter"></span><span class="gutter">19</span><span class="code">  return Object.freeze({ ...structuredClone(a), ...structuredClone(b) });</span></div>
+              <div class="ln"><span class="gutter">19</span><span class="gutter">20</span><span class="code">}</span></div>
+            </div>
+          </div>
+
+          <div class="diff-file">
+            <div class="filename">
+              <span>services/auth/src/utils/merge.test.ts</span>
+              <span class="stats"><span class="add">+18</span><span class="rem">−0</span></span>
+            </div>
+            <div class="diff-body">
+              <div class="ln add"><span class="gutter"></span><span class="gutter">42</span><span class="code">describe('mergeProfile · CVE-2024-1928 regression', () =&gt; {</span></div>
+              <div class="ln add"><span class="gutter"></span><span class="gutter">43</span><span class="code">  it('rejects __proto__ injection', () =&gt; {</span></div>
+              <div class="ln add"><span class="gutter"></span><span class="gutter">44</span><span class="code">    const malicious = JSON.parse('{"__proto__":{"isAdmin":true}}');</span></div>
+              <div class="ln add"><span class="gutter"></span><span class="gutter">45</span><span class="code">    const merged = mergeProfile(safeProfile, malicious);</span></div>
+              <div class="ln add"><span class="gutter"></span><span class="gutter">46</span><span class="code">    expect(({} as any).isAdmin).toBeUndefined();</span></div>
+              <div class="ln add"><span class="gutter"></span><span class="gutter">47</span><span class="code">  });</span></div>
+              <div class="ln add"><span class="gutter"></span><span class="gutter">48</span><span class="code">});</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div>
+          <div class="who">⌘ OUTCOME</div>
+          <div class="what">From CVE alert to <em>review-ready PR with passing CI in 6 minutes</em>. Engineers spent zero hours fixing — only 3 minutes approving and merging.</div>
+        </div>
+        <span class="pill"><span class="dot"></span>CI Passing · 8/8 checks</span>
+      </div>
+    </section>
+
+    <!-- ============ SCENE: ODIN ============ -->
+    <section class="scene" id="scene-odin">
+      <div class="scene-head">
+        <div>
+          <h1>👁️ Odin — Multi-Agent Orchestration</h1>
+          <div class="sub">Watch a single high-level request decompose into a coordinated plan across all six gods. Odin assigns, monitors, and reconciles.</div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-ghost" id="od-reset">Reset</button>
+          <button class="btn btn-primary" id="od-run">▶ Run Plan</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>🎯 Task</h3>
+          <span class="pill gold" id="odPhase"><span class="dot" style="background:var(--gold);box-shadow:0 0 8px var(--gold);"></span>Awaiting</span>
+        </div>
+        <div class="orch-task-input">odin run "audit our SAP environment and remediate any critical findings"</div>
+
+        <div class="orch-canvas">
+          <svg viewBox="0 0 1000 460" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="odLineGold" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#f4c430" stop-opacity="0"/>
+                <stop offset="50%" stop-color="#f4c430" stop-opacity=".9"/>
+                <stop offset="100%" stop-color="#f4c430" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <!-- Static base lines -->
+            <g stroke="rgba(170,179,214,.18)" stroke-width="1.5" fill="none" id="odBase">
+              <path d="M 500 230 Q 350 130 200 100"/>
+              <path d="M 500 230 Q 350 330 200 360"/>
+              <path d="M 500 230 Q 700 130 850 100"/>
+              <path d="M 500 230 Q 700 330 850 360"/>
+              <path d="M 200 100 Q 350 230 500 230"/>
+              <path d="M 850 360 Q 700 360 500 230"/>
+            </g>
+            <g id="odActiveLines" fill="none" stroke-width="2.5" stroke-dasharray="6 8"></g>
+          </svg>
+
+          <div class="orch-node" data-state="idle" id="od-odin" style="left: 50%; top: 50%;">
+            <div class="name">ODIN</div>
+            <div class="state">Awaiting</div>
+          </div>
+          <div class="orch-node" data-state="idle" id="od-huginn" style="left: 20%; top: 22%;">
+            <div class="name">HUGINN</div>
+            <div class="state">Idle</div>
+          </div>
+          <div class="orch-node" data-state="idle" id="od-muninn" style="left: 20%; top: 78%;">
+            <div class="name">MUNINN</div>
+            <div class="state">Idle</div>
+          </div>
+          <div class="orch-node" data-state="idle" id="od-heimdall" style="left: 85%; top: 22%;">
+            <div class="name">HEIMDALL</div>
+            <div class="state">Idle</div>
+          </div>
+          <div class="orch-node" data-state="idle" id="od-bifrost" style="left: 85%; top: 78%;">
+            <div class="name">BIFROST</div>
+            <div class="state">Idle</div>
+          </div>
+        </div>
+
+        <div class="orch-log" id="odLog"></div>
+      </div>
+
+      <div class="summary">
+        <div>
+          <div class="who">⌘ OUTCOME</div>
+          <div class="what">One human request became <em>17 coordinated sub-tasks across 5 agents</em> — Huginn scanned, Muninn patched, Heimdall logged, Bifrost rolled out. Odin reconciled and reported in plain English.</div>
+        </div>
+        <span class="pill"><span class="dot"></span>Plan Complete</span>
+      </div>
+    </section>
+
+    <!-- ============ SCENE: HEIMDALL ============ -->
+    <section class="scene" id="scene-heimdall">
+      <div class="scene-head">
+        <div>
+          <h1>🛡️ Heimdall — LLM Gateway Live Log</h1>
+          <div class="sub">Every prompt across the company flows through Heimdall: PII masked, provider routed, cost tracked, audit-logged. This is the compliance backbone.</div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-ghost" id="hm-reset">Pause</button>
+          <button class="btn btn-primary" id="hm-run">▶ Stream</button>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card"><div class="lbl">Requests / min</div><div class="val cyan" id="hmRpm">0</div><div class="delta">across 32 agents</div></div>
+        <div class="stat-card"><div class="lbl">PII Masked</div><div class="val" style="color:var(--magenta);" id="hmPii">0</div><div class="delta">in last 60s</div></div>
+        <div class="stat-card"><div class="lbl">Cache Hit</div><div class="val emerald" id="hmCache">0%</div><div class="delta">saved cost</div></div>
+        <div class="stat-card"><div class="lbl">Audit Events</div><div class="val">100%</div><div class="delta">retention 7 yrs</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>📡 Live Request Stream</h3>
+            <span class="pill cyan" id="hmStat"><span class="dot" style="background:var(--cyan);box-shadow:0 0 8px var(--cyan);"></span>Streaming</span>
+          </div>
+          <div>
+            <div class="req-row head">
+              <div>TIME</div>
+              <div>PROVIDER</div>
+              <div>PROMPT</div>
+              <div>LATENCY</div>
+              <div>COST</div>
+              <div>STATUS</div>
+            </div>
+            <div id="hmRows" style="max-height:380px;overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>📈 Provider Mix (last hour)</h3>
+            <span class="pill muted"><span class="dot"></span>4 providers</span>
+          </div>
+          <div class="donut-row">
+            <div class="donut-card">
+              <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="rgba(170,179,214,.1)" stroke-width="14" fill="none"/>
+                <circle cx="50" cy="50" r="40" stroke="#f4c430" stroke-width="14" fill="none" stroke-dasharray="180 252" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+              </svg>
+              <div class="pct">71%</div>
+              <div class="name">Local Llama 3</div>
+            </div>
+            <div class="donut-card">
+              <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="rgba(170,179,214,.1)" stroke-width="14" fill="none"/>
+                <circle cx="50" cy="50" r="40" stroke="#00e0ff" stroke-width="14" fill="none" stroke-dasharray="50 252" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+              </svg>
+              <div class="pct">19%</div>
+              <div class="name">Anthropic</div>
+            </div>
+            <div class="donut-card">
+              <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="rgba(170,179,214,.1)" stroke-width="14" fill="none"/>
+                <circle cx="50" cy="50" r="40" stroke="#ff4dd2" stroke-width="14" fill="none" stroke-dasharray="25 252" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+              </svg>
+              <div class="pct">10%</div>
+              <div class="name">Custom Fine-tune</div>
+            </div>
+          </div>
+
+          <div class="panel-head" style="border-top:1px solid var(--line-2);">
+            <h3>🔐 PII Masking Today</h3>
+          </div>
+          <div style="padding:18px;">
+            <div style="display:grid;grid-template-columns:1fr auto;gap:8px 14px;font-size:13px;">
+              <div style="color:var(--ink-soft);">Patient Names</div><div class="mono" style="color:var(--magenta);">2,478</div>
+              <div style="color:var(--ink-soft);">National IDs</div><div class="mono" style="color:var(--magenta);">1,094</div>
+              <div style="color:var(--ink-soft);">Phone Numbers</div><div class="mono" style="color:var(--magenta);">786</div>
+              <div style="color:var(--ink-soft);">Email Addresses</div><div class="mono" style="color:var(--magenta);">421</div>
+              <div style="color:var(--ink-soft);">Credit Cards</div><div class="mono" style="color:var(--magenta);">12</div>
+              <div style="color:var(--ink-soft);border-top:1px solid var(--line);padding-top:8px;">TOTAL MASKED</div>
+              <div class="mono" style="color:var(--gold);font-weight:700;border-top:1px solid var(--line);padding-top:8px;">4,791</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div>
+          <div class="who">⌘ OUTCOME</div>
+          <div class="what">Every LLM call across the organization is <em>masked, routed, audited, and billed back to the right cost center</em> — making AI adoption safe enough for the CISO to sign off.</div>
+        </div>
+        <span class="pill"><span class="dot"></span>SOC 2 · PDPA · HIPAA</span>
+      </div>
+    </section>
+
+    <!-- ============ SCENE: BIFROST ============ -->
+    <section class="scene" id="scene-bifrost">
+      <div class="scene-head">
+        <div>
+          <h1>🌈 Bifrost — Agent Runtime &amp; Autoscaling</h1>
+          <div class="sub">Where designed agents become living workloads. Watch Bifrost autoscale across nodes when traffic spikes, with health and rollback under control.</div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-ghost" id="bf-reset">Reset</button>
+          <button class="btn btn-primary" id="bf-run">▶ Trigger Spike</button>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card"><div class="lbl">Active Pods</div><div class="val cyan" id="bfPods">12</div><div class="delta">across 4 nodes</div></div>
+        <div class="stat-card"><div class="lbl">Requests / sec</div><div class="val" id="bfRps">14</div><div class="delta" id="bfRpsDelta">steady</div></div>
+        <div class="stat-card"><div class="lbl">P95 Latency</div><div class="val emerald" id="bfP95">312ms</div><div class="delta">SLA: 800ms</div></div>
+        <div class="stat-card"><div class="lbl">Uptime · 30d</div><div class="val">99.97%</div><div class="delta">2 planned restarts</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>🖥 Cluster Topology · Asgard Production</h3>
+          <span class="pill" id="bfPhase"><span class="dot"></span>Steady</span>
+        </div>
+        <div class="cluster">
+          <div class="nodes-grid" id="bfNodes">
+            <div class="node-card2">
+              <div class="head">
+                <div class="name">node-01 · 16 vCPU</div>
+                <div class="health">Healthy</div>
+              </div>
+              <div class="pods" data-pods="3"></div>
+              <div class="meta"><span>3 pods</span><span>cpu 42%</span></div>
+            </div>
+            <div class="node-card2">
+              <div class="head">
+                <div class="name">node-02 · 16 vCPU</div>
+                <div class="health">Healthy</div>
+              </div>
+              <div class="pods" data-pods="3"></div>
+              <div class="meta"><span>3 pods</span><span>cpu 38%</span></div>
+            </div>
+            <div class="node-card2">
+              <div class="head">
+                <div class="name">node-03 · 32 vCPU GPU</div>
+                <div class="health">Healthy</div>
+              </div>
+              <div class="pods" data-pods="3"></div>
+              <div class="meta"><span>3 pods</span><span>gpu 24%</span></div>
+            </div>
+            <div class="node-card2">
+              <div class="head">
+                <div class="name">node-04 · 16 vCPU</div>
+                <div class="health">Healthy</div>
+              </div>
+              <div class="pods" data-pods="3"></div>
+              <div class="meta"><span>3 pods</span><span>cpu 45%</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-strip">
+          <h3 style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-mute);font-weight:700;margin-bottom:6px;">Requests / sec — last 5 min</h3>
+          <svg viewBox="0 0 600 100" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="bfArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#00e0ff" stop-opacity=".4"/>
+                <stop offset="100%" stop-color="#00e0ff" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path id="bfChart" d="M 0 70 L 600 70 L 600 100 L 0 100 Z" fill="url(#bfArea)"/>
+            <path id="bfChartLine" d="M 0 70 L 600 70" stroke="#00e0ff" stroke-width="2" fill="none"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div>
+          <div class="who">⌘ OUTCOME</div>
+          <div class="what">When traffic spikes 10×, Bifrost <em>scales agent pods in seconds</em> — no manual intervention, no downtime. When traffic falls, it scales back down to save compute.</div>
+        </div>
+        <span class="pill"><span class="dot"></span>Auto-Scaled</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* =================== Scenario routing =================== */
+const scenes = ['emr','huginn','muninn','odin','heimdall','bifrost'];
+document.querySelectorAll('#scList .scenario').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#scList .scenario').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    const s = b.dataset.scene;
+    document.querySelectorAll('.scene').forEach(x => x.classList.remove('active'));
+    const target = document.getElementById('scene-' + s);
+    target.classList.add('active');
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.scrollTo({ top: 0 });
+  });
+});
+
+/* Utility helpers */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+
+/* =================== SCENE 1 · EMR =================== */
+const emrStream = document.getElementById('emrStream');
+const emrTrace = document.getElementById('emrTrace');
+const emrTimer = document.getElementById('emrTimer');
+const emrEgress = document.getElementById('emrEgress');
+
+let emrRunning = false;
+async function emrRun() {
+  if (emrRunning) return; emrRunning = true;
+  emrReset(false);
+  const start = Date.now();
+  const tick = setInterval(() => emrTimer.textContent = ((Date.now()-start)/1000).toFixed(1) + 's', 60);
+
+  // Bot typing
+  const bot = document.createElement('div');
+  bot.className = 'msg bot';
+  bot.innerHTML = `<div class="who">⚡ Asgard · Odin <span class="pill muted" style="padding:1px 8px;font-size:9px;">PLANNING</span></div><div class="typing"><span></span><span></span><span></span></div>`;
+  emrStream.appendChild(bot);
+  emrStream.scrollTop = emrStream.scrollHeight;
+
+  const traceItems = emrTrace.querySelectorAll('.trace-item');
+  const ms = [180, 320, 480, 1900, 220, 380];
+  let cumulative = 0;
+  for (let i = 0; i < traceItems.length; i++) {
+    traceItems[i].classList.add('active');
+    await sleep(ms[i] / 2);
+    cumulative += ms[i];
+    traceItems[i].querySelector('.ms').textContent = ms[i] + 'ms';
+    await sleep(ms[i] / 2);
+    traceItems[i].classList.remove('active');
+    traceItems[i].classList.add('done');
+  }
+
+  // Replace typing with full answer
+  bot.innerHTML = `
+    <div class="who">⚡ Asgard · Odin <span class="pill muted" style="padding:1px 8px;font-size:9px;">via local Llama 3 · ${cumulative}ms</span></div>
+    <div><strong>Patient #4729 · 18-mo cardiology summary</strong></div>
+    <div style="margin-top:8px;color:var(--ink-soft);font-size:13px;">
+      • <strong>3 episodes</strong> of paroxysmal atrial fibrillation (Mar, Aug, Dec).<br/>
+      • Currently on <strong>warfarin 5mg</strong> + <strong>metoprolol 50mg BID</strong>.<br/>
+      • Last echocardiogram (4 wks ago): EF 52%, mild LA dilation.<br/>
+      • <span style="color:var(--amber);font-weight:600;">⚠ Discharge plan note:</span> Patient is being prescribed amiodarone today — <strong>moderate interaction with warfarin</strong>. Recommend INR check within 5 days.
+    </div>
+    <div style="margin-top:10px;font-family:'JetBrains Mono';font-size:10px;color:var(--ink-mute);">
+      sources: cardiology_emr_v3 · drug_interactions_db · pdpa_audit_id 9f3a2b
+    </div>
+  `;
+
+  emrEgress.textContent = '0 bytes';
+  emrEgress.style.color = 'var(--emerald)';
+  clearInterval(tick);
+  emrRunning = false;
+}
+function emrReset(clearMsgs = true) {
+  if (clearMsgs) {
+    [...emrStream.querySelectorAll('.msg.bot')].forEach(m => m.remove());
+  }
+  emrTrace.querySelectorAll('.trace-item').forEach(t => {
+    t.classList.remove('active','done');
+    t.querySelector('.ms').textContent = '—';
+  });
+  emrTimer.textContent = '0.0s';
+  emrEgress.textContent = '0 bytes';
+}
+document.getElementById('emr-run').addEventListener('click', emrRun);
+document.getElementById('emr-reset').addEventListener('click', () => emrReset(true));
+// Auto-play first time it becomes visible
+const ioEmr = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { setTimeout(emrRun, 600); ioEmr.disconnect(); } }); });
+ioEmr.observe(document.getElementById('scene-emr'));
+
+/* =================== SCENE 2 · HUGINN =================== */
+const hgRows = document.getElementById('hgFindings');
+const hgTotal = document.getElementById('hgTotal');
+const hgCrit = document.getElementById('hgCrit');
+const hgTix = document.getElementById('hgTix');
+const hgScore = document.getElementById('hgScore');
+const hgPhase = document.getElementById('hgPhase');
+const hgFound = document.getElementById('hgFound');
+const hgHeat = document.getElementById('hgHeat');
+
+const findings = [
+  { sev: 'crit', title: 'SAP S/4HANA — segregation-of-duties violation in role Z_FIN_ALL', meta: 'CVE: SoD-2024-117 · Surface: SAP', },
+  { sev: 'crit', title: 'HIS Portal — SQL injection in /portal/search?q=', meta: 'OWASP A03:2021 · Surface: Web', },
+  { sev: 'high', title: 'Pharmacy API — broken auth on /v1/dispense/{id}', meta: 'OWASP A01 · Surface: API', },
+  { sev: 'high', title: 'Active Directory — 14 stale admin accounts (>90 days)', meta: 'CIS 5.4 · Surface: Identity', },
+  { sev: 'high', title: 'HIS Portal — XSS in feedback form', meta: 'OWASP A03 · Surface: Web', },
+  { sev: 'med',  title: 'SAP — outdated kernel (v7.49 PL900 vs PL922)', meta: 'CVE-2024-39592 · Surface: SAP', },
+  { sev: 'med',  title: 'Pharmacy API — verbose error leakage', meta: 'OWASP A05 · Surface: API', },
+  { sev: 'med',  title: 'Backup System — 4 jobs without retention policy', meta: 'ISO 27001 A.12.3 · Surface: Backup', },
+  { sev: 'low',  title: 'TLS 1.0 still enabled on internal mgmt VIP', meta: 'CIS 4.4 · Surface: Network', },
+  { sev: 'low',  title: 'Missing security headers on /portal', meta: 'OWASP A05 · Surface: Web', },
+];
+
+async function hgRun() {
+  hgReset();
+  hgPhase.innerHTML = '<span class="dot" style="background:var(--gold);box-shadow:0 0 8px var(--gold);"></span>Scanning';
+  hgPhase.className = 'pill gold';
+
+  // Animate progress bars
+  const rows = document.querySelectorAll('#hgSurfaces .scan-row');
+  rows.forEach((r, i) => setTimeout(() => {
+    const bar = r.querySelector('.bar > span');
+    bar.style.width = '100%';
+    let p = 0;
+    const t = setInterval(() => {
+      p += rand(3, 9);
+      if (p >= 100) { p = 100; clearInterval(t); }
+      r.querySelector('.pct').textContent = p + '%';
+    }, 80);
+  }, i * 250));
+
+  // Heatmap rendering
+  let heat = '<rect x="0" y="0" width="600" height="80" fill="rgba(170,179,214,.04)"/>';
+  for (let i = 0; i < 60; i++) {
+    const v = Math.random();
+    const c = v > .92 ? 'rgba(255,95,109,.7)' : v > .8 ? 'rgba(255,166,48,.6)' : v > .55 ? 'rgba(244,196,48,.4)' : 'rgba(0,224,255,.2)';
+    heat += `<rect x="${i*10}" y="${rand(10,60)}" width="8" height="${rand(8,16)}" fill="${c}"/>`;
+  }
+  hgHeat.innerHTML = heat;
+
+  // Findings stream
+  let total = 0, crit = 0, tix = 0, score = 94;
+  for (let i = 0; i < findings.length; i++) {
+    await sleep(450 + rand(100,400));
+    const f = findings[i];
+    const div = document.createElement('div');
+    div.className = 'find-item';
+    div.innerHTML = `
+      <div class="sev ${f.sev}">${f.sev}</div>
+      <div class="body">
+        <div class="title">${f.title}</div>
+        <div class="meta">${f.meta}</div>
+      </div>
+      <div class="act">+ Auto-ticket</div>
+    `;
+    hgRows.appendChild(div);
+    setTimeout(() => div.classList.add('in'), 30);
+    total++; if (f.sev === 'crit') { crit++; tix++; score -= 4; }
+    if (f.sev === 'high') { tix++; score -= 1; }
+    hgTotal.textContent = total;
+    hgCrit.textContent = crit;
+    hgTix.textContent = tix;
+    hgScore.textContent = score;
+    hgFound.textContent = total + ' findings';
+    hgRows.scrollTop = hgRows.scrollHeight;
+  }
+  hgPhase.innerHTML = '<span class="dot"></span>Complete';
+  hgPhase.className = 'pill';
+}
+function hgReset() {
+  hgRows.innerHTML = '';
+  hgTotal.textContent = '0';
+  hgCrit.textContent = '0';
+  hgTix.textContent = '0';
+  hgScore.textContent = '94';
+  hgFound.textContent = '—';
+  document.querySelectorAll('#hgSurfaces .scan-row').forEach(r => {
+    r.querySelector('.bar > span').style.width = '0%';
+    r.querySelector('.pct').textContent = '0%';
+  });
+  hgHeat.innerHTML = '<rect x="0" y="0" width="600" height="80" fill="rgba(170,179,214,.04)"/>';
+  hgPhase.innerHTML = '<span class="dot" style="background:var(--cyan);box-shadow:0 0 8px var(--cyan);"></span>Idle';
+  hgPhase.className = 'pill cyan';
+}
+document.getElementById('hg-run').addEventListener('click', hgRun);
+document.getElementById('hg-reset').addEventListener('click', hgReset);
+
+/* =================== SCENE 4 · ODIN =================== */
+const odNodes = {
+  odin: document.getElementById('od-odin'),
+  huginn: document.getElementById('od-huginn'),
+  muninn: document.getElementById('od-muninn'),
+  heimdall: document.getElementById('od-heimdall'),
+  bifrost: document.getElementById('od-bifrost'),
+};
+const odLog = document.getElementById('odLog');
+const odPhase = document.getElementById('odPhase');
+const odLines = document.getElementById('odActiveLines');
+
+const odPaths = {
+  huginn:   'M 500 230 Q 350 130 200 100',
+  muninn:   'M 500 230 Q 350 330 200 360',
+  heimdall: 'M 500 230 Q 700 130 850 100',
+  bifrost:  'M 500 230 Q 700 330 850 360',
+};
+
+function odSet(node, state) { odNodes[node].dataset.state = state; odNodes[node].querySelector('.state').textContent = ({active:'Working',done:'Done',idle:'Idle'})[state]; }
+function odLine(target, color) {
+  const p = document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d', odPaths[target]);
+  p.setAttribute('stroke', color);
+  p.setAttribute('class', 'flow-line');
+  p.style.animation = 'dashflow 1s linear infinite';
+  odLines.appendChild(p);
+}
+function odUnline() { odLines.innerHTML = ''; }
+function odLog2(who, msg) {
+  const div = document.createElement('div');
+  div.className = 'l';
+  div.innerHTML = `<span class="t">${new Date().toTimeString().slice(0,8)}</span> <span class="who who-${who}">${who.toUpperCase()}</span> <span>${msg}</span>`;
+  odLog.appendChild(div);
+  setTimeout(() => div.classList.add('in'), 30);
+  odLog.scrollTop = odLog.scrollHeight;
+}
+
+async function odRun() {
+  odReset();
+  odPhase.innerHTML = '<span class="dot" style="background:var(--gold);box-shadow:0 0 8px var(--gold);"></span>Planning';
+
+  await sleep(400);
+  odSet('odin','active');
+  odLog2('odin','Receiving task: "audit our SAP environment and remediate any critical findings"');
+  await sleep(700);
+  odLog2('odin','Plan = [scan SAP] → [classify findings] → [draft fixes] → [open PRs] → [deploy patches]');
+  await sleep(600);
+
+  // Step 1: Huginn
+  odLine('huginn','#00e0ff');
+  odSet('huginn','active');
+  odLog2('odin','Dispatching scan to Huginn (target: SAP S/4HANA + 12 satellites)');
+  await sleep(900);
+  odLog2('huginn','Scanning 247 endpoints across 12 systems...');
+  await sleep(1100);
+  odLog2('huginn','Found 23 vulnerabilities: 2 critical, 5 high, 9 medium, 7 low');
+  odSet('huginn','done');
+  odUnline();
+  await sleep(400);
+
+  // Step 2: Heimdall (logging)
+  odLine('heimdall','#ff4dd2');
+  odSet('heimdall','active');
+  odLog2('odin','Routing classification prompt through Heimdall (model: local Llama 3 70B)');
+  await sleep(700);
+  odLog2('heimdall','Masked 0 PII fields · routed to local model · 1.2s latency');
+  odSet('heimdall','done');
+  odUnline();
+  await sleep(400);
+
+  // Step 3: Muninn
+  odLine('muninn','#ff4dd2');
+  odSet('muninn','active');
+  odLog2('odin','Dispatching patch authoring to Muninn for 7 patchable findings');
+  await sleep(900);
+  odLog2('muninn','Drafting PRs across 4 repos: billing, auth, pharmacy, portal');
+  await sleep(1100);
+  odLog2('muninn','Generated 4 PRs · all CI green · awaiting human review on 2');
+  odSet('muninn','done');
+  odUnline();
+  await sleep(400);
+
+  // Step 4: Bifrost
+  odLine('bifrost','#00ffa3');
+  odSet('bifrost','active');
+  odLog2('odin','Rolling out auto-mergeable patches via Bifrost (blue/green)');
+  await sleep(1100);
+  odLog2('bifrost','Deployed 2 patches · canary 100% healthy · scaled to 18 pods');
+  odSet('bifrost','done');
+  odUnline();
+  await sleep(400);
+
+  odLog2('odin','Plan complete. Summary: 23 findings, 7 patched automatically, 16 ticketed for human review. SLA on critical: 4h 12m remaining.');
+  odSet('odin','done');
+  odPhase.innerHTML = '<span class="dot"></span>Complete';
+  odPhase.className = 'pill';
+}
+
+function odReset() {
+  Object.keys(odNodes).forEach(k => odSet(k, 'idle'));
+  odLog.innerHTML = '';
+  odUnline();
+  odPhase.innerHTML = '<span class="dot" style="background:var(--gold);box-shadow:0 0 8px var(--gold);"></span>Awaiting';
+  odPhase.className = 'pill gold';
+}
+document.getElementById('od-run').addEventListener('click', odRun);
+document.getElementById('od-reset').addEventListener('click', odReset);
+
+/* =================== SCENE 5 · HEIMDALL =================== */
+const hmRows = document.getElementById('hmRows');
+const hmRpm = document.getElementById('hmRpm');
+const hmPii = document.getElementById('hmPii');
+const hmCache = document.getElementById('hmCache');
+let hmInterval = null;
+
+const sampleRequests = [
+  { prov: 'llama-3-70b', prompt: 'Summarize lab results for patient {NAME_MASKED} born {DOB_MASKED}', mask: true, lat: 1240, cost: 0.000, status: 'ok' },
+  { prov: 'llama-3-70b', prompt: 'Translate discharge instructions to Thai for ward 4', mask: false, lat: 820, cost: 0.000, status: 'ok' },
+  { prov: 'claude-3.5', prompt: 'Compare pharmacy formulary against new MOPH update', mask: false, lat: 2110, cost: 0.012, status: 'ok' },
+  { prov: 'llama-3-70b', prompt: 'Draft response to insurance query {EMAIL_MASKED}', mask: true, lat: 940, cost: 0.000, status: 'ok' },
+  { prov: 'llama-3-70b', prompt: 'Triage incoming support ticket #41209', mask: false, lat: 380, cost: 0.000, status: 'ok' },
+  { prov: 'finetune-cardio', prompt: 'Suggest follow-up tests for echocardiogram results', mask: false, lat: 760, cost: 0.000, status: 'ok' },
+  { prov: 'llama-3-70b', prompt: 'Convert OPD note from {NAME_MASKED} into structured JSON', mask: true, lat: 540, cost: 0.000, status: 'ok' },
+  { prov: 'claude-3.5', prompt: 'Review SOP draft for compliance with PDPA Act', mask: false, lat: 3200, cost: 0.024, status: 'ok' },
+  { prov: 'llama-3-70b', prompt: 'Reject — prompt contains restricted content', mask: false, lat: 60, cost: 0.000, status: 'err' },
+  { prov: 'llama-3-70b', prompt: 'Draft thank-you message to discharged patient {NAME_MASKED}', mask: true, lat: 410, cost: 0.000, status: 'ok' },
+];
+
+let hmCounter = 0;
+function hmTick() {
+  const r = sampleRequests[rand(0, sampleRequests.length-1)];
+  const div = document.createElement('div');
+  div.className = 'req-row live';
+  const ts = new Date().toTimeString().slice(0,8);
+  let prompt = r.prompt;
+  if (r.mask) prompt = prompt.replace(/\{(\w+_MASKED)\}/g, '<span class="mask">[$1]</span>');
+  div.innerHTML = `
+    <div class="ts">${ts}</div>
+    <div class="prov">${r.prov}</div>
+    <div class="prompt">${prompt}</div>
+    <div class="lat">${r.lat}ms</div>
+    <div class="cost">$${r.cost.toFixed(3)}</div>
+    <div><span class="stat-pill ${r.status}">${r.status}</span></div>
+  `;
+  hmRows.insertBefore(div, hmRows.firstChild);
+  while (hmRows.children.length > 18) hmRows.removeChild(hmRows.lastChild);
+
+  hmCounter++;
+  hmRpm.textContent = (hmCounter * 6 + rand(40, 90));
+  if (r.mask) hmPii.textContent = parseInt(hmPii.textContent || '0') + rand(1,3);
+  hmCache.textContent = (Math.min(40 + hmCounter, 78)) + '%';
+}
+function hmStart() {
+  if (hmInterval) return;
+  hmReset();
+  hmInterval = setInterval(hmTick, 700);
+  for (let i = 0; i < 3; i++) setTimeout(hmTick, i * 200);
+}
+function hmReset() {
+  if (hmInterval) { clearInterval(hmInterval); hmInterval = null; }
+  hmRows.innerHTML = '';
+  hmCounter = 0;
+  hmRpm.textContent = '0';
+  hmPii.textContent = '0';
+  hmCache.textContent = '0%';
+}
+document.getElementById('hm-run').addEventListener('click', hmStart);
+document.getElementById('hm-reset').addEventListener('click', hmReset);
+
+/* =================== SCENE 3 · MUNINN (already static, just for completeness) =================== */
+// nothing dynamic — the PR is a rich static demo
+
+/* =================== SCENE 6 · BIFROST =================== */
+const bfNodes = document.querySelectorAll('#bfNodes .node-card2');
+const bfPodsTotal = document.getElementById('bfPods');
+const bfRps = document.getElementById('bfRps');
+const bfRpsDelta = document.getElementById('bfRpsDelta');
+const bfP95 = document.getElementById('bfP95');
+const bfPhase = document.getElementById('bfPhase');
+const bfChart = document.getElementById('bfChart');
+const bfChartLine = document.getElementById('bfChartLine');
+
+function bfRender(podsPerNode) {
+  bfNodes.forEach((n, i) => {
+    const podBox = n.querySelector('.pods');
+    podBox.innerHTML = '';
+    const total = podsPerNode[i] ?? 3;
+    for (let j = 0; j < total; j++) {
+      const d = document.createElement('div');
+      d.className = 'pod live';
+      podBox.appendChild(d);
+    }
+    n.querySelector('.meta').innerHTML = `<span>${total} pods</span><span>cpu ${rand(28, 88)}%</span>`;
+  });
+  bfPodsTotal.textContent = podsPerNode.reduce((a,b)=>a+b,0);
+}
+
+function bfChartPath(values) {
+  const w = 600, h = 100;
+  const max = Math.max(...values, 1);
+  const step = w / (values.length - 1);
+  let d = `M 0 ${h - (values[0]/max)*h*0.85}`;
+  values.forEach((v, i) => {
+    if (i === 0) return;
+    d += ` L ${i*step} ${h - (v/max)*h*0.85}`;
+  });
+  bfChartLine.setAttribute('d', d);
+  bfChart.setAttribute('d', d + ` L ${w} ${h} L 0 ${h} Z`);
+}
+
+let bfRunning = false;
+async function bfRun() {
+  if (bfRunning) return; bfRunning = true;
+  bfRender([3,3,3,3]);
+  bfPhase.innerHTML = '<span class="dot" style="background:var(--gold);box-shadow:0 0 8px var(--gold);"></span>Spike Detected';
+  bfPhase.className = 'pill gold';
+  bfRpsDelta.textContent = '↑ traffic surge';
+
+  let values = Array.from({length: 30}, () => 14 + rand(-2,2));
+  bfChartPath(values);
+
+  // simulate ramp up
+  for (let s = 0; s < 12; s++) {
+    await sleep(450);
+    const newRps = 14 + Math.round(s * 18 + rand(-4,8));
+    values.push(newRps); values.shift();
+    bfChartPath(values);
+    bfRps.textContent = newRps;
+    bfP95.textContent = (300 + s*22 + rand(-20,30)) + 'ms';
+    // scale pods up
+    const podsNow = [3 + Math.floor(s*0.6), 3 + Math.floor(s*0.7), 3 + Math.floor(s*0.5), 3 + Math.floor(s*0.6)];
+    bfRender(podsNow);
+  }
+  // peak
+  bfPhase.innerHTML = '<span class="dot" style="background:var(--cyan);box-shadow:0 0 8px var(--cyan);"></span>Stable at peak';
+  bfPhase.className = 'pill cyan';
+  await sleep(900);
+
+  // ramp down
+  for (let s = 12; s >= 0; s--) {
+    await sleep(380);
+    const newRps = 14 + Math.round(s * 18 + rand(-4,8));
+    values.push(newRps); values.shift();
+    bfChartPath(values);
+    bfRps.textContent = newRps;
+    bfP95.textContent = (300 + s*15 + rand(-20,30)) + 'ms';
+    const podsNow = [3 + Math.floor(s*0.6), 3 + Math.floor(s*0.7), 3 + Math.floor(s*0.5), 3 + Math.floor(s*0.6)];
+    bfRender(podsNow);
+  }
+  bfPhase.innerHTML = '<span class="dot"></span>Steady';
+  bfPhase.className = 'pill';
+  bfRpsDelta.textContent = 'steady';
+  bfRunning = false;
+}
+function bfReset() {
+  bfRender([3,3,3,3]);
+  bfRps.textContent = '14';
+  bfP95.textContent = '312ms';
+  bfPhase.innerHTML = '<span class="dot"></span>Steady';
+  bfPhase.className = 'pill';
+  let values = Array.from({length: 30}, () => 14 + rand(-2,2));
+  bfChartPath(values);
+}
+document.getElementById('bf-run').addEventListener('click', bfRun);
+document.getElementById('bf-reset').addEventListener('click', bfReset);
+bfReset();
+</script>
+</body>
+</html>
